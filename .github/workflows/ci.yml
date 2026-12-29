@@ -1,0 +1,53 @@
+name: SpyScan CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: AVR compile (${{ matrix.board }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: Nano
+            fqbn: arduino:avr:nano:cpu=atmega328
+          - board: Uno
+            fqbn: arduino:avr:uno
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install AVR core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr@1.8.6
+      - name: Compile sketch and check board memory limits
+        run: |
+          arduino-cli compile --fqbn "${{ matrix.fqbn }}" --warnings all --output-dir "build/${{ matrix.board }}" firmware/ARDUnia_SpyScan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpyScan-${{ matrix.board }}
+          path: build/${{ matrix.board }}/
+          if-no-files-found: error
+  simulation:
+    name: Host simulation and hardware consistency
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile host regression suite (ASan/UBSan)
+        run: |
+          mkdir -p build
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I tests/mock tests/test_firmware.cpp -o build/test_firmware
+      - name: Run simulated ADC, FFT, OLED, modes and buttons
+        env:
+          ASAN_OPTIONS: detect_leaks=0:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ./build/test_firmware
+      - name: Verify PCB net assignments and required project files
+        run: python3 tests/check_hardware.py

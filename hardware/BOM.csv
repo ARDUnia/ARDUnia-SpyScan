@@ -1,0 +1,24 @@
+Reference,Quantity,Value,Component,Notes
+A1,1,Arduino Nano ATmega328P,Development board,Classic 16 MHz 5 V
+IC1,1,LM358N,Dual op amp,DIP-8 socket recommended
+U1,1,SSD1306 OLED 128x64,I2C 0.96 inch display,5 V compatible module; verify pin order
+BZ1,1,Passive piezo buzzer,Sound indicator,Via R9
+D1,1,Red,LED,
+D2,1,Green,LED,
+RV1,1,B10K linear,Potentiometer,
+R1 R2 R3,3,10k,Resistor,
+R4,1,100k,Resistor,
+R5 R9,2,1k,Resistor,
+R6,1,4.7k,Resistor,
+R7 R8,2,220R,Resistor,
+C1,1,1uF,Capacitor,Input AC coupling; positive towards R3 if polarized
+C2,1,10uF,Capacitor,Positive to VREF if polarized
+C3 C4 C5 C6,4,100nF,Capacitor,
+C7,1,10nF,Capacitor,Parallel to R6
+L1,1,Ferrite rod with winding,Hand-wound magnetic probe,7.5 x 7.7 x approximately 50 mm
+SW1 (external),1,Normally open,Pushbutton,D4 to GND; not routed in original PCB
+,1,0.2 mm magnet wire approx. 9.8 m,Wire,
+,1,Shielded cable and return path,Probe cable,
+,1,Single-sided board,PCB,Front copper paths implemented as insulated jumpers
+,1,5 V USB supply or power bank,Power supply,
+,as needed,Paper tape and heat shrink,Insulation,

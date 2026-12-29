@@ -1,0 +1,12 @@
+build/
+*.elf
+*.hex
+*.bin
+*.o
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.kicad_pro-bak
+*-backups/
+__pycache__/
+.DS_Store
