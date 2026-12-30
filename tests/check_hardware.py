@@ -1,7 +1,7 @@
-"""Check documented electrical nets against the archived KiCad PCB.
+"""Check documented pad assignments and jumper endpoints for both KiCad PCB layouts.
 
-This is not ERC/DRC, circuit simulation, or hardware validation.
-The D4 switch is a documented external retrofit, not a routed PCB footprint.
+This is not ERC/DRC, copper connectivity/geometry verification or hardware validation.
+The handle PCB has a documented GND return through the installed Nano module.
 """
 from pathlib import Path
 import re
@@ -29,13 +29,16 @@ def parse_sexpr(text):
 def nodes(node, key):
     return [child for child in node if isinstance(child, list) and child and child[0] == key]
 
-parts = {}
-values = {}
-for fp in nodes(parse_sexpr(pcb.read_text()), "footprint"):
-    props = {p[1]: p[2] for p in nodes(fp, "property")}
-    ref = props["Reference"]
-    values[ref] = props["Value"]
-    parts[ref] = {p[1]: nodes(p, "net")[0][-1] for p in nodes(fp, "pad") if p[1] and nodes(p, "net")}
+def assignments(tree):
+    parts, values = {}, {}
+    for fp in nodes(tree, "footprint"):
+        props = {p[1]: p[2] for p in nodes(fp, "property")}
+        ref = props["Reference"]
+        values[ref] = props["Value"]
+        parts[ref] = {p[1]: nodes(p, "net")[0][-1] for p in nodes(fp, "pad") if p[1] and nodes(p, "net")}
+    return parts, values
+
+parts, values = assignments(parse_sexpr(pcb.read_text()))
 
 def net(ref, pad):
     return parts[ref][str(pad)]
@@ -76,3 +79,74 @@ for f in ["README.md","README.fa.md","LICENSE","CHANGELOG.md","docs/assembly.md"
           "firmware/ARDUnia_SpyScan/ARDUnia_SpyScan.ino"]:
     assert (root/f).is_file() and (root/f).stat().st_size, f
 print("PASS: documented PCB nets, component values, D4 retrofit and project files")
+
+
+# Handle layout: every original pad and component value must remain the same
+# except the previously unused Nano D4 pad and the newly routed SW1.
+handle = root / "hardware/handle"
+handle_tree = parse_sexpr((handle / "kicad/ARDUnia SpyScan-l.kicad_pcb").read_text())
+handle_parts, handle_values = assignments(handle_tree)
+assert set(handle_parts) == set(parts) | {"SW1"}
+assert set(handle_values) == set(values) | {"SW1"}
+for ref in parts:
+    assert values[ref] == handle_values[ref], (ref, values[ref], handle_values[ref])
+    for pad, expected in parts[ref].items():
+        if (ref, pad) == ("A1", "7"):
+            continue
+        assert handle_parts[ref][pad] == expected, (ref, pad, expected, handle_parts[ref][pad])
+    assert set(handle_parts[ref]) == set(parts[ref]), ref
+assert handle_values["SW1"] == "SW_Push"
+assert handle_parts["SW1"] == {"1": "GND", "2": handle_parts["A1"]["7"]}
+assert handle_parts["A1"]["7"] == "Net-(A1-D4)"
+assert handle_parts["C6"]["1"] == handle_parts["A1"]["20"]
+assert handle_parts["C6"]["2"] == "GND"
+
+# The module-dependent GND connection must be documented. This only checks
+# the pad-net declarations, not the physical internal Nano connection.
+assert handle_parts["C5"]["2"] == handle_parts["A1"]["29"] == handle_parts["A1"]["4"] == "GND"
+
+def xy(node, key):
+    return tuple(round(float(y), 2) for y in nodes(node, key)[0][1:3])
+
+vias = {}
+for via in nodes(handle_tree, "via"):
+    name = nodes(via, "net")[0][-1]
+    vias.setdefault(name, set()).add(xy(via, "at"))
+assert vias == {
+    "/VREF": {(153.29, 51.18), (164.03, 51.03)},
+    "+5V": {(105.36, 36.28), (105.36, 43.77), (172.66, 41.68), (185.05, 41.64)},
+    "Net-(IC1-2IN-)": {(169.76, 54.90), (171.41, 50.14)},
+    "Net-(A1-D4)": {(101.90, 56.86), (128.24, 55.87)},
+}, vias
+# Check that the front-layer paths actually bridge each documented pair.
+graphs = {}
+for segment in nodes(handle_tree, "segment"):
+    if nodes(segment, "layer")[0][1] != "F.Cu":
+        continue
+    name = nodes(segment, "net")[0][-1]
+    graph = graphs.setdefault(name, {})
+    a, b = xy(segment, "start"), xy(segment, "end")
+    graph.setdefault(a, set()).add(b)
+    graph.setdefault(b, set()).add(a)
+assert set(graphs) == set(vias)
+for name, pairs in {
+    "/VREF": [((153.29, 51.18), (164.03, 51.03))],
+    "+5V": [((105.36, 36.28), (105.36, 43.77)), ((172.66, 41.68), (185.05, 41.64))],
+    "Net-(IC1-2IN-)": [((169.76, 54.90), (171.41, 50.14))],
+    "Net-(A1-D4)": [((101.90, 56.86), (128.24, 55.87))],
+}.items():
+    for start, end in pairs:
+        seen, pending = set(), [start]
+        while pending:
+            point = pending.pop()
+            if point not in seen:
+                seen.add(point)
+                pending.extend(graphs[name].get(point, set()) - seen)
+        assert end in seen, (name, start, end)
+for name in ["README.md", "README.fa.md",
+             "kicad/ARDUnia SpyScan-l.kicad_sch", "kicad/ARDUnia SpyScan-l.kicad_pro",
+             "exports/schematic.svg", "exports/pcb-bottom.svg", "exports/pcb-component-jumpers.svg",
+             "exports/3d-front.png", "exports/3d-bottom.png",
+             "validation/erc-report.txt", "validation/drc-report.txt", "validation/drc-single-sided-report.txt"]:
+    assert (handle / name).is_file() and (handle / name).stat().st_size, name
+print("PASS: handle PCB component values, unchanged original pad nets, routed D4 switch, C6, five jumper paths and project files")

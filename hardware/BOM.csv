@@ -16,9 +16,9 @@ C2,1,10uF,Capacitor,Positive to VREF if polarized
 C3 C4 C5 C6,4,100nF,Capacitor,
 C7,1,10nF,Capacitor,Parallel to R6
 L1,1,Ferrite rod with winding,Hand-wound magnetic probe,7.5 x 7.7 x approximately 50 mm
-SW1 (external),1,Normally open,Pushbutton,D4 to GND; not routed in original PCB
+SW1,1,Normally open,Pushbutton,D4 to GND; external on original PCB; routed on handle PCB
 ,1,0.2 mm magnet wire approx. 9.8 m,Wire,
 ,1,Shielded cable and return path,Probe cable,
-,1,Single-sided board,PCB,Front copper paths implemented as insulated jumpers
+,1,Single-sided board,PCB,Choose original or handle PCB; front paths implemented as insulated jumpers
 ,1,5 V USB supply or power bank,Power supply,
 ,as needed,Paper tape and heat shrink,Insulation,

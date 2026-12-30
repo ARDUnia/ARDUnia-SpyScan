@@ -49,9 +49,11 @@ Note: both stages are inverting around VREF. Their nominal passband gains are �
 | D9 | R9 1 kΩ to passive piezo positive; negative GND |
 | 5V / GND | Common regulated supply; OLED module must support the applied voltage |
 
-The original drawing does not route D4: add the physical button wiring independently. Verify the OLED module's pin order and logic voltage; do not assume all four-pin modules share the same order. Firmware checks 0x3C and 0x3D. Potentiometer controls thresholds only, not the analog gain; reverse outer terminals or set REVERSE_SENS if needed.
+The original drawing does not route D4: add the physical button wiring independently. The [longitudinal handle PCB](../hardware/handle/README.md) routes SW1 (D4 to GND) directly; do not duplicate the external switch unless desired. Verify the OLED module's pin order and logic voltage; do not assume all four-pin modules share the same order. Firmware checks 0x3C and 0x3D. Potentiometer controls thresholds only, not the analog gain; reverse outer terminals or set REVERSE_SENS if needed.
 
 ## 5. PCB
+
+Choose between the original prototype below and the [longitudinal handle design](../hardware/handle/README.md) ([فارسی](../hardware/handle/README.fa.md)). The latter uses five front-layer jumpers and depends on the internal connection of the installed Nano GND pins; verify continuity before power-up. Its CAD review and mechanical notes are separate.
 
 ![Bottom copper and board outline](../hardware/exports/pcb-bottom.svg)
 

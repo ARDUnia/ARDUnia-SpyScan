@@ -24,7 +24,7 @@ An experimental, portable **low-frequency magnetic-field activity detector** bui
 - Automatic baseline noise calibration and sensitivity adjustment with the B10K potentiometer.
 - Four modes: **SCAN**, **LOCATE**, **ULTRA** and **AC50**.
 - Relative signal/peak bars, SSD1306 OLED, acoustic and LED indicators.
-- Single probe-mounted pushbutton; serial diagnostics at 115200 baud.
+- Single pushbutton (probe-mounted on the original sample, PCB-mounted on the handle layout); serial diagnostics at 115200 baud.
 - AVR firmware with built-in SSD1306 driver and shared display/FFT memory; no external Arduino libraries.
 
 ## Hardware
@@ -40,11 +40,20 @@ An experimental, portable **low-frequency magnetic-field activity detector** bui
 
 See the complete [BOM](hardware/BOM.csv), [assembly and wiring guide](docs/assembly.md), [schematic (SVG)](hardware/exports/schematic.svg), [bottom copper](hardware/exports/pcb-bottom.svg) and [component-side jumper drawing](hardware/exports/pcb-component-jumpers.svg).
 
-Editable KiCad 10 files are under [hardware/kicad](hardware/kicad/). The archived drawing predates the physical **D4-to-GND** switch retrofit; wire that switch separately. This prototype was built on a single-sided board with insulated front-layer jumpers. The layout is not a production-ready PCB; see the [hardware review](docs/hardware-review.md).
+Two PCB layouts are available:
+
+| PCB | Purpose | D4 button |
+|---|---|---|
+| [Original prototype](hardware/kicad/) | Previously built, single-sided board with insulated jumpers | External D4-to-GND retrofit |
+| [Longitudinal handle layout](hardware/handle/) | New narrow design, approximately 116.43 × 24.11 mm, intended to fit inside the instrument handle | SW1 routed on PCB |
+
+![Longitudinal handle layout (CAD render)](hardware/handle/exports/3d-front.png)
+
+The handle layout retains firmware v1.3.0, relocates C6 near A1 and separates the analog/probe end from the control end. It uses five insulated front-layer jumpers plus the ground connection inside the installed Nano module; verify this connection before use. The original hardware remains available. See the [handle assembly notes and remaining CAD findings](hardware/handle/README.md) and [hardware review](docs/hardware-review.md). Neither layout is asserted to be production-ready; the longitudinal board has not yet been physically validated.
 
 ## Quick start
 
-1. Assemble the circuit using the schematic and the D4 retrofit instructions, and check continuity, polarity and VREF before applying power. Power off before fitting the LM358.
+1. Choose a PCB layout and assemble using its respective schematic/button and jumper instructions, and check continuity, polarity and VREF before applying power. Power off before fitting the LM358.
 2. Open [ARDUnia_SpyScan.ino](firmware/ARDUnia_SpyScan/ARDUnia_SpyScan.ino) in Arduino IDE; select a classic Nano with ATmega328P (or Uno) and its port. Select the appropriate bootloader for upload.
 3. Build and upload. Keep the probe away from the test source and stationary while the firmware calibrates its environment.
 4. Adjust the sensitivity potentiometer and select the mode. Optional: open Serial Monitor at 115200 baud.
@@ -79,7 +88,7 @@ With a 12 V motor powered from a lithium battery and boost converter, approximat
 
 ## Automated checks
 
-The [CI workflow](.github/workflows/ci.yml) compiles for the classic Nano and Uno and runs a host regression harness with simulated ADC/SSD1306/TWI/button behaviour, plus consistency checks on the archived PCB net assignments and project files.
+The [CI workflow](.github/workflows/ci.yml) compiles for the classic Nano and Uno and runs a host regression harness with simulated ADC/SSD1306/TWI/button behaviour, plus consistency checks on both PCB layouts’ net assignments and project files.
 
 Run the host checks locally:
 ```sh
@@ -97,6 +106,7 @@ CI does **not** substitute for hardware measurements, electrical safety checks, 
 - [Build, wiring and troubleshooting](docs/assembly.md)
 - [Recorded bench results, test scope and limitations](docs/test-results.md)
 - [Hardware design review and original KiCad reports](docs/hardware-review.md)
+- [Longitudinal handle PCB (English)](hardware/handle/README.md) · [فارسی](hardware/handle/README.fa.md)
 - [Change log](CHANGELOG.md)
 - [Project page in Persian](https://ardunia.ir/projects/ardunia-spyscan)
 

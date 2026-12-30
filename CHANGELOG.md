@@ -1,5 +1,11 @@
 # Changelog
 
+## Hardware update — 2026-12-30 (firmware remains 1.3.0)
+
+- Added the longitudinal handle PCB as an alternative to the original tested board, including updated KiCad sources and CAD renders.
+- Added the PCB-mounted D4 switch, relocated C6 near A1 and documented five jumpers with the Nano-dependent GND return.
+- Added English/Persian layout notes, CAD reports and checks for both layouts. The new hardware has not yet been bench-tested; the submitted CAD layout is preserved unchanged.
+
 ## 1.3.0 — initial public release source
 
 - Four operating modes: SCAN, LOCATE, ULTRA and experimental AC50.
