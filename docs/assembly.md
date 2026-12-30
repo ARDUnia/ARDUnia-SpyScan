@@ -4,6 +4,16 @@
 
 Operate from regulated 5 V USB power only. Do not connect this instrument or its probe to mains, an energized conductor, or an unknown voltage. It is an educational magnetic activity detector, not NCV and not a proof of absence of voltage. The analog output does not measure calibrated field strength. Disconnect power before changing wiring.
 
+### Safety and limitation of liability
+
+ARDUnia SpyScan is an experimental, open-source educational project (hardware designs, firmware and documentation), supplied **as is**, without warranty of any kind, express or implied. It is not a certified safety instrument, a calibrated measuring device or a guarantee of detecting hidden electronic devices.
+
+Anyone who builds, modifies, assembles, tests or uses the project does so at their own risk and is responsible for checking component ratings, polarity, wiring, insulation, short circuits, power supply and safe working conditions before operating it. Use only a regulated 5 V USB supply; disconnect power before changing connections. Never connect the device or probe to mains or energized conductors, and never rely on it to verify the absence of voltage.
+
+To the extent permitted by applicable law, the author, copyright holders and contributors disclaim liability for loss or damage, direct or indirect, including damage to electronic components, instruments or other property, personal injury or death, resulting from construction, modification, testing, operation, misuse, failure to detect a signal or reliance on this project. Nothing in this notice excludes or limits liability where such exclusion or limitation is prohibited by applicable law. See the [MIT License](../LICENSE).
+
+For the full project notice, see [Safety and limitation of liability](../README.md#safety-and-limitation-of-liability).
+
 ## 2. Probe
 
 ![Actual wound ferrite probe before final assembly](images/ferrite-probe.webp)
